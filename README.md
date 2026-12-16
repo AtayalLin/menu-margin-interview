@@ -1,6 +1,6 @@
 # MenuMargin 菜單毛利守門員
 
-把供應商傳來的調價訊息貼上，30 秒內知道哪幾道菜開始虧錢、售價該調到多少。
+把供應商傳來的調價訊息貼上，馬上知道哪幾道菜開始虧錢、售價該調到多少。
 
 彩虹小馬工作室工程師初試作品（**前端職缺**）。
 
@@ -96,7 +96,7 @@ cd frontend && npm install && npm run dev     # 另開一個終端機
 |---|---|
 | 登入、毛利計算、報價確認與套用、資料隔離、資料庫寫入 | **真的可用**：前端 → BFF → Spring Boot → MySQL，沒有 Mock API |
 | 報價解析（預設） | **規則解析**：只認得「食材 規格 價格」這類常見寫法，寫法太自由時會提示使用者手動修正 |
-| 報價解析（AI 模式） | **已實作，但只用模擬回應測試**：伺服器端的驗證與防護有單元測試；串接真實模型的端到端表現尚未大量驗證 |
+| 報價解析（AI 模式） | **已實作，HTTP 串接已用本機的假 AI 伺服器測試**（請求格式、金鑰標頭、AI 出錯與逾時都會回 502）；**尚未用真實模型與金鑰實測**，解析準確度未知 |
 | 菜色、食材、配方的資料 | **示範資料**：MVP 刻意不做編輯畫面（理由見 PROPOSAL Q3） |
 
 ## 介面設計說明
@@ -158,12 +158,12 @@ store 1─* quote        貼上的報價；PENDING → APPLIED，已套用不能
 ## 測試
 
 ```bash
-cd backend && ./mvnw test          # 23 個：計算、規則解析、AI 輸出驗證、資料模型、核心流程 API（含失敗情境）
+cd backend && ./mvnw test          # 28 個：計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（含失敗情境與同時送出）
 cd frontend && npm test            # 11 個：表單驗證、導向安全、XSS、確認流程的狀態
 node scripts/security-check.mjs    # 14 項：經過 BFF 的實際環境檢查（需先 docker compose up）
 ```
 
-2026-12-16 的結果：後端 23/23、前端 11/11、實際環境 14/14 全部通過（輸出見 [docs/security-check-result.txt](docs/security-check-result.txt)）。
+2026-12-16 的結果：後端 28/28、前端 11/11、實際環境 14/14 全部通過（輸出見 [docs/security-check-result.txt](docs/security-check-result.txt)）。
 
 ## 成果展示（截圖與操作步驟）
 

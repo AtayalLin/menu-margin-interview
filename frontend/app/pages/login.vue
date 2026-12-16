@@ -33,7 +33,7 @@ async function submit() {
 <template>
   <v-card max-width="420" class="mx-auto mt-sm-10 pa-2" variant="flat" border>
     <v-card-title class="text-h6">登入</v-card-title>
-    <v-card-subtitle class="text-wrap">貼上供應商報價，30 秒知道哪些菜在虧錢</v-card-subtitle>
+    <v-card-subtitle class="text-wrap">貼上供應商報價，馬上知道哪些菜在虧錢</v-card-subtitle>
     <v-card-text>
       <v-alert v-if="route.query.expired" type="info" variant="tonal" density="compact" class="mb-4">
         登入已過期，請重新登入
