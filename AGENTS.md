@@ -32,6 +32,7 @@ cd frontend && npm test
 docker compose up --build
 docker compose down -v && docker compose up -d   # 重置成示範資料
 node scripts/security-check.mjs                  # 經過 BFF 的資安與流程檢查
+node scripts/secret-scan.mjs                     # 確認 .env 的秘密沒有進入 git
 ```
 
 交付文件：`PROPOSAL.md`（Q1–Q5）、`AI_USAGE.md`、`SECURITY.md`、`README.md`（驗收步驟、成果展示截圖在 `docs/screenshots/`）。程式或行為有變動時，同步更新對應的文件與截圖。

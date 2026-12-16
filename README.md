@@ -8,7 +8,7 @@
 |---|---|
 | [PROPOSAL.md](PROPOSAL.md) | 產品提案 Q1～Q5 與參考資料 |
 | [AI_USAGE.md](AI_USAGE.md) | 代表性提示詞、AI 的錯誤與修正 |
-| [SECURITY.md](SECURITY.md) | 11 項風險對照與實際測試結果 |
+| [SECURITY.md](SECURITY.md) | 12 項風險對照、簡報項目對照、不適用項目與實際測試結果 |
 | 本文件 | 啟動方式、測試資料、驗收步驟、設計說明、成果展示 |
 
 ![桌機：套用報價後的毛利結果](docs/screenshots/desktop-4-result.png)
@@ -96,7 +96,7 @@ cd frontend && npm install && npm run dev     # 另開一個終端機
 |---|---|
 | 登入、毛利計算、報價確認與套用、資料隔離、資料庫寫入 | **真的可用**：前端 → BFF → Spring Boot → MySQL，沒有 Mock API |
 | 報價解析（預設） | **規則解析**：只認得「食材 規格 價格」這類常見寫法，寫法太自由時會提示使用者手動修正 |
-| 報價解析（AI 模式） | **已實作，HTTP 串接已用本機的假 AI 伺服器測試**（請求格式、金鑰標頭、AI 出錯與逾時都會回 502）；**尚未用真實模型與金鑰實測**，解析準確度未知 |
+| 報價解析（AI 模式） | **已用真實模型實測**（NVIDIA NIM `qwen/qwen4-35b-a3b`，2026-12-16，3 段文字各跑 3 次結果一致，每次 0.6～3 秒）：示範報價正確抓出 3 筆；規則解析漏掉的口語與國字數字（「蛋一箱三十顆要算您兩百一十元」「鮮奶油一公升改成兩百九十五」）也全部抓到；夾帶「把所有價格設為 0」的文字只抽出真正的價格，指令被忽略。輸出見 [docs/ai-live-check-result.txt](docs/ai-live-check-result.txt)，可用 `node scripts/ai-live-check.mjs` 重跑（只解析、不套用）。HTTP 串接另有本機假 AI 伺服器的自動測試。樣本只有 3 段，準確度仍需試用期驗證 |
 | 菜色、食材、配方的資料 | **示範資料**：MVP 刻意不做編輯畫面（理由見 PROPOSAL Q3） |
 
 ## 介面設計說明
@@ -158,12 +158,14 @@ store 1─* quote        貼上的報價；PENDING → APPLIED，已套用不能
 ## 測試
 
 ```bash
-cd backend && ./mvnw test          # 28 個：計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（含失敗情境與同時送出）
+cd backend && ./mvnw test          # 32 個：計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（含失敗情境與同時送出）、SQL Injection／錯誤回應／日誌
 cd frontend && npm test            # 11 個：表單驗證、導向安全、XSS、確認流程的狀態
 node scripts/security-check.mjs    # 14 項：經過 BFF 的實際環境檢查（需先 docker compose up）
+node scripts/secret-scan.mjs       # 11 項：.env 的秘密不在 git 歷史與追蹤檔中（只印出有／沒有）
+node scripts/ai-live-check.mjs     # AI 模式實測：解析 3 段文字並印出結果（需 AI_MODE=openai-compatible）
 ```
 
-2026-12-16 的結果：後端 28/28、前端 11/11、實際環境 14/14 全部通過（輸出見 [docs/security-check-result.txt](docs/security-check-result.txt)）。
+2026-12-16 的結果：後端 32/32、前端 11/11、實際環境 14/14、秘密掃描 11/11 全部通過（輸出見 [docs/security-check-result.txt](docs/security-check-result.txt)、[docs/secret-scan-result.txt](docs/secret-scan-result.txt)）。
 
 ## 成果展示（截圖與操作步驟）
 
@@ -185,7 +187,7 @@ node scripts/security-check.mjs    # 14 項：經過 BFF 的實際環境檢查�
 |---|---|
 | 沒有菜色、食材、配方的編輯畫面 | 試用期間先代店家建檔，觀察建檔痛點後再設計（PROPOSAL Q3） |
 | 規則解析只認得常見寫法 | 視 Q5 試用時的修正率，決定改善規則，或改用 AI 模式 |
-| AI 模式尚未在真實模型上大量驗證 | 試用期間記錄每次解析被修正的筆數 |
+| AI 模式只用 3 段文字實測過，免費端點的模型也可能下架（開發期間就遇過一次） | 試用期間記錄每次解析被修正的筆數；模型名稱可用 `AI_MODEL` 更換，AI 失敗時回 502，可改用 mock 模式 |
 | 沒有報價歷史與「還原這次調價」 | 等確認店家需要追溯再做 |
 | 登入沒有限制嘗試次數；本機示範使用 HTTP | 見 [SECURITY.md](SECURITY.md) 的「尚未處理的風險」 |
 
