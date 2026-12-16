@@ -78,6 +78,16 @@ class QuoteFlowApiTest {
         assertThat(line.path("warnings").get(0).asText()).contains("幅度很大");
     }
 
+    @Test
+    void zeroPriceFromAnyParserIsNotSuggested() throws Exception {
+        // 規則解析不會分辨指令，「價格設為 0」也會被當成報價抓出來；共用層必須把 0 元當成「解析不出價格」
+        JsonNode line = parse(login("demo"), "雞胸肉 1公斤 0").andReturnJson().path("lines").get(0);
+
+        assertThat(line.path("ingredientName").asText()).isEqualTo("雞胸肉");
+        assertThat(line.path("newPrice").isNull()).isTrue();
+        assertThat(line.path("warnings").toString()).contains("解析不出價格");
+    }
+
     // ── 失敗情境 ──
 
     @Test

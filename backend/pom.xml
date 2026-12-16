@@ -101,6 +101,17 @@
 					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
+			<!-- 測試不受開發者本機 .env 影響：固定使用規則解析與預設示範密碼，任何人跑出的結果都相同 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<app.ai.mode>mock</app.ai.mode>
+						<app.demo-password>demo1234</app.demo-password>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

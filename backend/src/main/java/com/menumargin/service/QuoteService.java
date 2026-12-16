@@ -98,8 +98,11 @@ public class QuoteService {
         return marginService.report(storeId, before);
     }
 
-    private SuggestedLine suggest(int lineNo, ParsedLine p, List<Ingredient> storeIngredients, Set<Long> seen) {
+    private SuggestedLine suggest(int lineNo, ParsedLine raw, List<Ingredient> storeIngredients, Set<Long> seen) {
         List<String> warnings = new ArrayList<>();
+        // 兩種解析器共用的合理性檢查：0 元、負數或高得離譜的價格不當成建議（規則解析不會分辨「價格設為 0」這類指令）
+        ParsedLine p = validPrice(raw.price()) ? raw
+            : new ParsedLine(raw.sourceText(), raw.ingredientName(), raw.quantity(), raw.unit(), null);
         Ingredient match = match(p.ingredientName(), storeIngredients);
 
         if (match == null) {
@@ -131,6 +134,12 @@ public class QuoteService {
 
         return new SuggestedLine(lineNo, p.sourceText(), p.ingredientName(), match.getId(), match.getName(),
             match.getBaseUnit(), match.getPurchaseQty(), match.getPurchasePrice(), newQty, p.price(), change, warnings);
+    }
+
+    static final BigDecimal MAX_PRICE = new BigDecimal("1000000");
+
+    static boolean validPrice(BigDecimal price) {
+        return price != null && price.signum() > 0 && price.compareTo(MAX_PRICE) <= 0;
     }
 
     /** 名稱完全相同優先；否則找互相包含的（例如「雞胸」對到「雞胸肉」），取名稱最長的 */

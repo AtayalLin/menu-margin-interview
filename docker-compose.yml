@@ -34,7 +34,7 @@ services:
       AI_MODE: ${AI_MODE:-mock}
       AI_BASE_URL: ${AI_BASE_URL:-https://integrate.api.nvidia.com/v1}
       AI_API_KEY: ${AI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-meta/llama-3.1-8b-instruct}
+      AI_MODEL: ${AI_MODEL:-qwen/qwen4-35b-a3b}
     ports:
       - "8080:8080"   # 對外開放是為了用 Swagger 檢視 API；前端走容器內網路
     depends_on:
