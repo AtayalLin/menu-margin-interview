@@ -1,0 +1,22 @@
+# 秘密值
+.env
+.env.*
+!.env.example
+
+# 建置產物
+backend/target/
+frontend/node_modules/
+frontend/.nuxt/
+frontend/.output/
+frontend/.data/
+frontend/playwright-report/
+frontend/test-results/
+
+# 編輯器與工具自動產生的檔案
+backend/.github/modernize/
+backend/HELP.md
+.idea/
+*.iml
+.vscode/
+*.log
+.DS_Store

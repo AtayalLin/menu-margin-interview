@@ -1,0 +1,204 @@
+# MenuMargin 菜單毛利守門員
+
+把供應商傳來的調價訊息貼上，30 秒內知道哪幾道菜開始虧錢、售價該調到多少。
+
+彩虹小馬工作室工程師初試作品（**前端職缺**）。
+
+| 文件 | 內容 |
+|---|---|
+| [PROPOSAL.md](PROPOSAL.md) | 產品提案 Q1～Q5 與參考資料 |
+| [AI_USAGE.md](AI_USAGE.md) | 代表性提示詞、AI 的錯誤與修正 |
+| [SECURITY.md](SECURITY.md) | 11 項風險對照與實際測試結果 |
+| 本文件 | 啟動方式、測試資料、驗收步驟、設計說明、成果展示 |
+
+![桌機：套用報價後的毛利結果](docs/screenshots/desktop-4-result.png)
+
+## 環境需求
+
+- **Docker Desktop**：一鍵啟動全部服務（建議）
+- 或本機開發：**Java 17**（使用 Maven Wrapper，不需安裝 Maven）、**Node.js 22.21+ 或 24.11+**
+
+## 啟動方式
+
+### 方式一：Docker Compose（MySQL + 後端 + 前端）
+
+```bash
+cp .env.example .env    # 填入 DB_ROOT_PASSWORD、DB_PASSWORD（任意字串）
+docker compose up --build
+```
+
+- 前端：http://localhost:3000
+- API 文件（Swagger）：http://localhost:8080/swagger-ui.html
+
+需要重置資料（例如重跑驗收步驟）時，執行 `docker compose down -v && docker compose up -d`。
+
+### 方式二：本機開發（不需要 Docker 與 .env）
+
+```bash
+cd backend && ./mvnw spring-boot:run          # Windows：mvnw.cmd spring-boot:run
+cd frontend && npm install && npm run dev     # 另開一個終端機
+```
+
+後端使用 H2 記憶體資料庫，每次重新啟動都會恢復成示範資料。
+
+### AI 模式
+
+| `AI_MODE` | 說明 |
+|---|---|
+| `mock`（預設） | 規則解析，不呼叫外部服務，不需要金鑰。審閱時建議使用這個模式 |
+| `openai-compatible` | 呼叫 OpenAI 相容的 Chat Completions API，需要在 `.env` 設定 `AI_API_KEY`（預設端點為 NVIDIA NIM，可另外設定 `AI_BASE_URL`、`AI_MODEL`）。沒有金鑰時後端會拒絕啟動 |
+
+## 測試資料
+
+每次啟動由 Flyway 建立相同的資料（[V2__demo_data.sql](backend/src/main/resources/db/migration/V2__demo_data.sql)），店家與價格都是虛構的。
+
+| 帳號 | 密碼 | 店家 | 用途 |
+|---|---|---|---|
+| `demo` | `demo1234` | 晨光早午餐：8 種食材、5 道菜，目標毛利 65% | 主要操作 |
+| `other` | `demo1234` | 巷口便當：1 種食材、1 道菜 | 驗證讀不到 demo 店的資料 |
+
+示範報價（畫面上的「填入示範報價」按鈕會自動貼上）：
+
+```
+老闆您好，下週起調整報價：雞胸肉 1公斤 210、雞蛋一箱30顆 195、鮮奶油 1L 300，其他品項不變，謝謝！
+```
+
+## 驗收步驟
+
+以下的「實際結果」為 2026-12-16 在 Docker 全新資料庫上，用 Edge 瀏覽器（桌機 1280×900、手機 390×844）實際操作的結果，截圖見 [docs/screenshots](docs/screenshots)。
+
+### 正常操作
+
+| 步驟 | 預期結果 | 實際結果 |
+|---|---|---|
+| 1. 開啟 http://localhost:3000 | 自動導向登入頁 | ✅ |
+| 2. 以 demo／demo1234 登入 | 進入「毛利總覽」，5 道菜都是「正常」，最高成本率為培根蛋吐司 35.0% | ✅ |
+| 3. 按「貼上新報價」→「填入示範報價」→「解析報價」 | 進入「確認明細」，列出雞胸肉 1000 g $210、雞蛋 30 個 $195、鮮奶油 1000 ml $300，並註明「還沒有更新任何價格」 | ✅ |
+| 4. 按「確認並更新價格」 | 顯示「有 3 道菜的食材成本率超過 35.0%」；雞胸凱薩沙拉 33.4% → 36.6% 建議 $135、奶油雞肉義大利麵 34.7% → 38.1% 建議 $200、培根蛋吐司 35.0% → 35.9% 建議 $110；另外 2 道維持「正常」 | ✅ |
+| 5. 按「回到總覽」 | 總覽顯示更新後的成本率，有 3 道菜標示「低於目標」 | ✅ |
+
+### 異常操作與回復
+
+| 步驟 | 預期結果 | 實際結果 |
+|---|---|---|
+| 1. 登入時帳號、密碼都空白就送出 | 欄位顯示「請輸入帳號」「請輸入密碼」，不送出請求 | ✅ |
+| 2. 輸入錯誤密碼 | 顯示「帳號或密碼錯誤」，密碼欄清空；重新輸入正確密碼後即可登入 | ✅ |
+| 3. 報價欄空白就按「解析報價」 | 顯示「請貼上供應商的報價內容」，不送出請求 | ✅ |
+| 4. 在確認明細中把雞胸肉的價格清空，按「確認並更新價格」 | 價格欄顯示「價格必須大於 0」，**沒有更新任何價格**；填回 210 後再送出即可完成 | ✅ |
+| 5. 解析「松露醬 500g 1200」（店內沒有這個食材） | 顯示警示「找不到對應的食材，請選擇正確的食材或移除這一筆」；可以從下拉選單改選，或按 × 刪除 | ✅（API 測試） |
+| 6. 解析「雞胸肉 1公斤 21」（少打一個 0） | 顯示警示「單位成本變動 -88.6%，幅度很大，請確認是否正確」 | ✅（API 測試） |
+| 7. 同一張報價送出兩次 | 第二次顯示「這張報價已經套用過了」，價格只更新一次 | ✅（API 測試與 `scripts/security-check.mjs`） |
+| 8. 用 other 帳號套用 demo 店的報價 | 回 404，demo 店的價格不變 | ✅（API 測試） |
+
+### 哪些是真的、哪些是模擬
+
+| 項目 | 狀態 |
+|---|---|
+| 登入、毛利計算、報價確認與套用、資料隔離、資料庫寫入 | **真的可用**：前端 → BFF → Spring Boot → MySQL，沒有 Mock API |
+| 報價解析（預設） | **規則解析**：只認得「食材 規格 價格」這類常見寫法，寫法太自由時會提示使用者手動修正 |
+| 報價解析（AI 模式） | **已實作，但只用模擬回應測試**：伺服器端的驗證與防護有單元測試；串接真實模型的端到端表現尚未大量驗證 |
+| 菜色、食材、配方的資料 | **示範資料**：MVP 刻意不做編輯畫面（理由見 PROPOSAL Q3） |
+
+## 介面設計說明
+
+- **三個步驟，確認一定在套用之前**：解析結果可能有錯，所以分成「貼上 → 確認 → 結果」。確認畫面明確寫出「還沒有更新任何價格」，讓老闆放心檢查。
+- **確認畫面保留原文**：每筆都顯示對應的原文片段，老闆可以直接對照供應商訊息，判斷解析得對不對。有疑慮的地方（找不到食材、變動幅度過大、沒寫規格）用黃色警示標出，不用每一筆都細看。
+- **錯了就地修正**：食材可以從下拉選單改選，數量和價格可以直接修改，不要的整筆刪除。不需要回到上一步重貼。
+- **結果先看要處理的**：低於目標的菜排在最前面，用紅底標示，並直接給出建議售價（進位到 5 元，符合店家定價習慣）。另外顯示「套用前 → 套用後」的成本率，看得出是這次調價造成的。
+- **手機版改用卡片**：老闆常在手機上看 LINE，所以手機尺寸把表格改成卡片，不需要橫向捲動。
+
+## 工程說明
+
+### 架構
+
+```
+瀏覽器 ──/api/**──▶ Nuxt server（BFF）──▶ Spring Boot ──▶ MySQL（本機開發用 H2）
+        httpOnly cookie        Authorization: Bearer      └──▶ AI（OpenAI 相容 API，金鑰只在這裡）
+```
+
+### 前端
+
+| 位置 | 職責 |
+|---|---|
+| `app/pages/` | `login`、`index`（毛利總覽）、`quotes/new`（三步驟流程） |
+| `app/components/` | `MarginTable`（桌機表格／手機卡片）、`QuoteLineEditor`（確認單筆）、`MarginStatusChip` |
+| `app/stores/` | Pinia：`auth`（登入狀態）、`quote`（三步驟的狀態、載入中、錯誤、欄位錯誤） |
+| `app/utils/` | `apiFetch`（統一把錯誤轉成 `ApiError`，遇到 401 導回登入頁）、`validation`（Zod，錯誤 key 與後端相同）、`format` |
+| `server/api/` | BFF：登入時把 JWT 存進 httpOnly cookie；`[...path].ts` 轉發其他 API 並加上 Authorization |
+| `shared/types/` | 與後端 DTO 對應的型別 |
+
+**API 串接**：頁面不直接呼叫 `$fetch`，一律經過 `apiFetch`，所有失敗（後端錯誤、網路中斷、BFF 連不到後端）都轉成同一種錯誤物件。畫面只需要顯示 `error.message`；後端回傳的欄位錯誤（`lines[0].purchasePrice`）和前端 Zod 驗證用同一組 key，所以會顯示在同一個欄位下方。
+
+**取捨：SPA 模式（`ssr: false`）**。這是登入後才能用的工具，不需要 SEO。改成 SPA 之後，登入狀態只在瀏覽器與 BFF 之間處理，不必在伺服器渲染時轉送 cookie，也沒有 hydration 不一致的問題。代價是第一次載入要等 JS 下載完才看到畫面。Nuxt server 仍然保留，負責 BFF，讓 token 不必交給前端 JavaScript。
+
+### 後端
+
+| 位置 | 職責 |
+|---|---|
+| `auth/` | 登入、JWT、`CurrentStore`（店家只取自 JWT） |
+| `service/MarginCalculator` | 成本、成本率、建議售價的計算（純函式，BigDecimal） |
+| `service/QuoteService` | 解析 → 食材對應、單位換算、異常警示 → 套用 |
+| `ai/` | `RuleBasedQuoteParser`（mock）與 `OpenAiCompatibleQuoteParser`，兩者輸出同一種格式，之後走同一套驗證 |
+| `common/ApiExceptionHandler` | 統一的 ProblemDetail 錯誤格式 |
+| `db/migration/` | Flyway：`V1__schema.sql`（資料表與 CHECK 約束）、`V2__demo_data.sql` |
+
+### 資料模型
+
+```
+store 1─* app_user
+store 1─* ingredient   進貨規格（一包多少 g/ml/個、多少錢）；單位成本由程式計算
+store 1─* dish 1─* recipe_item *─1 ingredient   配方用量，單位同食材
+store 1─* quote        貼上的報價；PENDING → APPLIED，已套用不能重複套用
+```
+
+- 所有查詢都帶入登入者的店家 ID，A 店查詢 B 店的資料會得到「找不到」。
+- 資料庫層用 CHECK 約束拒絕非正數的價格與數量、不合理的毛利率，作為程式驗證之外的第二道防線。
+- 報價有樂觀鎖（`version`）：同一張報價同時送出兩次（例如連點兩下），只會套用一次。
+
+## 測試
+
+```bash
+cd backend && ./mvnw test          # 23 個：計算、規則解析、AI 輸出驗證、資料模型、核心流程 API（含失敗情境）
+cd frontend && npm test            # 11 個：表單驗證、導向安全、XSS、確認流程的狀態
+node scripts/security-check.mjs    # 14 項：經過 BFF 的實際環境檢查（需先 docker compose up）
+```
+
+2026-12-16 的結果：後端 23/23、前端 11/11、實際環境 14/14 全部通過（輸出見 [docs/security-check-result.txt](docs/security-check-result.txt)）。
+
+## 成果展示（截圖與操作步驟）
+
+| 畫面 | 桌機 | 手機 |
+|---|---|---|
+| 登入失敗：顯示錯誤，密碼清空後重新輸入 | [desktop-1](docs/screenshots/desktop-1-login-error.png) | [mobile-1](docs/screenshots/mobile-1-login-error.png) |
+| 毛利總覽：套用報價前，5 道菜都正常 | [desktop-2](docs/screenshots/desktop-2-overview.png) | [mobile-2](docs/screenshots/mobile-2-overview.png) |
+| 確認明細：故意清空價格 → 欄位錯誤，沒有寫入 | [desktop-3](docs/screenshots/desktop-3-confirm-error.png) | [mobile-3](docs/screenshots/mobile-3-confirm-error.png) |
+| 毛利結果：3 道菜低於目標，附建議售價 | [desktop-4](docs/screenshots/desktop-4-result.png) | [mobile-4](docs/screenshots/mobile-4-result.png) |
+
+操作步驟同上方的「驗收步驟」。
+
+- **最有價值的設計**：AI 只把文字整理成建議，數字一律由程式計算，而且使用者確認後才寫入。即使 AI 被訊息內容誘導，或單純解析錯誤，錯的價格也不會悄悄進入資料庫。
+- **尚未解決的問題**：見下一節。
+
+## 已知限制與下一步
+
+| 限制 | 下一步 |
+|---|---|
+| 沒有菜色、食材、配方的編輯畫面 | 試用期間先代店家建檔，觀察建檔痛點後再設計（PROPOSAL Q3） |
+| 規則解析只認得常見寫法 | 視 Q5 試用時的修正率，決定改善規則，或改用 AI 模式 |
+| AI 模式尚未在真實模型上大量驗證 | 試用期間記錄每次解析被修正的筆數 |
+| 沒有報價歷史與「還原這次調價」 | 等確認店家需要追溯再做 |
+| 登入沒有限制嘗試次數；本機示範使用 HTTP | 見 [SECURITY.md](SECURITY.md) 的「尚未處理的風險」 |
+
+## 來源與貢獻
+
+**沿用的既有個人作品**（都是我先前公開在 GitHub 的專案）
+
+| 作品 | 這次沿用的部分 |
+|---|---|
+| restaurant-inventory-system-api（Spring Boot） | JWT 簽發與驗證、ProblemDetail、Docker Compose 與 MySQL 健康檢查、示範帳號建立方式 |
+| foodhub-Interview（Nuxt 4） | Nuxt + Pinia + Vuetify 的目錄結構、秘密只放 private runtimeConfig、`AGENTS.md` 與面試文件的格式 |
+| restaurant-inventory-system-React | 「AI 只整理文字、數字由程式計算」的設計原則、金鑰只在伺服器端使用 |
+
+**這次新做的部分**：題目與產品提案；報價解析（規則與 AI 兩種，加上伺服器端驗證）；毛利與建議售價的計算；三步驟的確認流程與手機版介面；BFF 與 httpOnly cookie 的登入方式；Flyway 管理資料表與示範資料；所有測試與文件。
+
+**AI 的角色**：以 Claude Code 產出規劃草稿、程式、測試與文件草稿；題目、技術、範圍與取捨由我決定與檢查。詳見 [AI_USAGE.md](AI_USAGE.md)。

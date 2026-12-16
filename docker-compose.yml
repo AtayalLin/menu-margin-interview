@@ -1,0 +1,55 @@
+# 一行指令啟動 MySQL＋Spring Boot API＋Nuxt 前端：docker compose up --build
+# 密碼從 .env 讀取（cp .env.example .env 後填入），不寫死在檔案裡
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?請先在 .env 設定 DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: menumargin
+      MYSQL_USER: menumargin
+      MYSQL_PASSWORD: ${DB_PASSWORD:?請先在 .env 設定 DB_PASSWORD}
+      TZ: Asia/Taipei
+    ports:
+      - "3307:3306"   # 用 3307，避免和本機已安裝的 MySQL（3306）衝突
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # 用 127.0.0.1（TCP）而不是 localhost（socket）：MySQL 第一次初始化時的暫時服務只接受 socket，
+      # 用 socket 檢查會太早判定「已就緒」
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    environment:
+      # API 使用一般帳號連線，不用 root（最小權限）
+      DB_URL: jdbc:mysql://db:3306/menumargin?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: menumargin
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo1234}
+      AI_MODE: ${AI_MODE:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-meta/llama-3.1-8b-instruct}
+    ports:
+      - "8080:8080"   # 對外開放是為了用 Swagger 檢視 API；前端走容器內網路
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
+  frontend:
+    build: ./frontend
+    environment:
+      NUXT_API_BASE: http://backend:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

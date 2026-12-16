@@ -1,0 +1,4 @@
+# repo 一律使用 LF（Windows 上避免整份檔案在 diff 中顯示為修改）；Windows 批次檔保留 CRLF
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

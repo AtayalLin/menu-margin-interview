@@ -1,0 +1,14 @@
+PASS 未登入呼叫 API → 401 
+PASS 錯誤密碼 → 401 帳號或密碼錯誤 
+PASS 登入成功 {"displayName":"晨光早午餐 老闆","storeName":"晨光早午餐（示範）"}
+PASS 登入回應不含 token 
+PASS cookie 為 HttpOnly + SameSite=Strict 
+PASS 重新整理後仍為登入狀態 
+PASS 毛利總覽 
+PASS 非 JSON 的寫入請求 → 415（CSRF 防護） 
+PASS 路徑穿越 → 400 400
+PASS 解析報價 → 3 筆 
+PASS 套用後 3 道菜低於目標 雞胸凱薩沙拉→135、奶油雞肉義大利麵→200、培根蛋吐司→110
+PASS 重複套用 → 409 
+PASS 偽造 cookie → 401 
+PASS 登出後呼叫 API → 401 

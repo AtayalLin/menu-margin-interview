@@ -1,0 +1,49 @@
+# 預設設定：本機開發用 H2（MySQL 相容模式），不需要先啟動資料庫。
+# 秘密值一律從專案根目錄的 .env 或環境變數讀取，不寫進程式碼（見 ../.env.example）。
+spring:
+  application:
+    name: menu-margin-api
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:menumargin;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false        # 不在畫面渲染時延遲查詢資料庫，避免隱藏的效能問題
+    hibernate:
+      ddl-auto: validate       # 資料表只由 Flyway migration 建立（上一個專案列為後續的項目，這次直接做）
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP  # Instant 對應 DATETIME(6)，H2 與 MySQL 一致
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never  # 錯誤回應不外洩堆疊
+    include-message: never
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}     # 至少 32 字元；不設定則每次啟動隨機產生
+    ttl-minutes: 120
+  seed:
+    enabled: ${APP_SEED:true}       # 建立示範帳號；正式環境應關閉
+  demo-password: ${DEMO_PASSWORD:demo1234}
+  ai:
+    # mock：不呼叫外部 AI，用規則解析，審閱者不需要金鑰也能跑完整流程
+    # openai-compatible：呼叫 OpenAI 相容 API（預設 NVIDIA NIM 免費額度）
+    mode: ${AI_MODE:mock}
+    base-url: ${AI_BASE_URL:https://integrate.api.nvidia.com/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:meta/llama-3.1-8b-instruct}
+    timeout-seconds: 20
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
