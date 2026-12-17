@@ -36,7 +36,7 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-qwen/qwen4-35b-a3b}
     ports:
-      - "8080:8080"   # 對外開放是為了用 Swagger 檢視 API；前端走容器內網路
+      - "${BACKEND_PORT:-8080}:8080"   # 對外開放是為了用 Swagger 檢視 API；前端走容器內網路。8080 被占用時可在 .env 改 BACKEND_PORT
     depends_on:
       db:
         condition: service_healthy
