@@ -33,6 +33,10 @@ docker compose up --build
 docker compose down -v && docker compose up -d   # 重置成示範資料
 node scripts/security-check.mjs                  # 經過 BFF 的資安與流程檢查
 node scripts/secret-scan.mjs                     # 確認 .env 的秘密沒有進入 git
+
+# 代客建檔（真實店家資料放 onboarding/，已被 git 忽略；範本在 docs/onboarding-template）
+docker compose run --rm -v "$PWD/onboarding/<店家>:/onboarding:ro" -e APP_ONBOARD_DIR=/onboarding -e ONBOARD_PASSWORD=<初始密碼> backend
+# 試用指標（Q5）：見 scripts/trial-metrics.sql 開頭的用法
 ```
 
 交付文件：`PROPOSAL.md`（Q1–Q5）、`AI_USAGE.md`、`SECURITY.md`、`README.md`（驗收步驟、成果展示截圖在 `docs/screenshots/`）、`DEMO_GUIDE.md`（操作與演示手冊）。程式或行為有變動時，同步更新對應的文件與截圖。
@@ -46,6 +50,7 @@ node scripts/secret-scan.mjs                     # 確認 .env 的秘密沒有�
 | AI 金鑰只在 Spring Boot 讀取（`AI_API_KEY`），不得出現在前端、`runtimeConfig.public`、程式碼或提示詞 | 簡報第 7 頁共同底線 |
 | 店家身分只取自 JWT，不採用 body／query 帶來的 storeId；越權存取在後端擋下 | 前端隱藏按鈕不等於授權 |
 | 使用者輸入與 AI 輸出一律以純文字渲染，禁止 `v-html` | XSS |
+| 真實店家資料不進 git：新店家用代客建檔工具匯入，不寫進 migration | 簡報第 7 頁：不得提交未授權的資料 |
 | 資料表只由 Flyway migration（`backend/src/main/resources/db/migration`）建立，`ddl-auto=validate` | 可重現的測試資料 |
 | 錯誤回應使用 ProblemDetail，不回傳堆疊或內部訊息 | 錯誤回應與日誌 |
 | 預設 `AI_MODE=mock`，沒有金鑰也能完整操作 | 審閱者可重現 |

@@ -4,6 +4,7 @@
 
 - **剛入門的工程師**：照「一、啟動」做一次，再照「二、演示劇本」點一遍，大約 15 分鐘。每一步都寫了「你會看到什麼」，看到的跟寫的一樣就代表成功。
 - **技術主管**：可以直接看「三、給技術審閱者」，裡面有 API 操作、自動化測試與資安檢查的指令，每項都附上預期結果。
+- **要幫新店家開帳號**：看「五、新增一家店（代客建檔）」；試用期要看的數字在「六、試用指標」。
 
 ---
 
@@ -129,7 +130,7 @@ npm run dev
 
 | 動作 | 你會看到 | 證明了什麼 |
 |---|---|---|
-| 按紅色按鈕「貼上新報價」 | 上方出現三個步驟：貼上報價 → 確認明細 → 毛利結果 | 流程分成三步，確認一定在寫入之前 |
+| 按紅色按鈕「貼上新報價」 | 上方出現三個步驟：貼上報價 → 確認明細 → 毛利結果；左上角有「← 回到毛利總覽」，隨時可以離開 | 流程分成三步，確認一定在寫入之前 |
 | 報價欄空白，直接按「解析報價」 | 出現「請貼上供應商的報價內容」，不送出 | 前端表單驗證 |
 | 按「填入示範報價」 | 欄位填入：「老闆您好，下週起調整報價：雞胸肉 1公斤 210、雞蛋一箱30顆 195、鮮奶油 1L 300，其他品項不變，謝謝！」 | — |
 | 按「解析報價」 | 按鈕轉圈（載入中），接著進入「確認明細」 | 載入中狀態 |
@@ -171,6 +172,20 @@ npm run dev
 | **成本率** | 41.70 ÷ 125 = **33.4%** | 45.70 ÷ 125 = **36.6%**（超過 35%） |
 | **建議售價** | — | 45.70 ÷ 0.35 = 130.6 → 進位到 5 元 = **$135** |
 
+### 步驟 5-1：我的食材（唯讀）
+
+在總覽按「我的食材」：
+
+| 你會看到 | 證明了什麼 |
+|---|---|
+| 8 項食材的進貨規格、價格、最後更新時間 | 店家可以核對我們代為建檔的資料 |
+| 剛才套用的雞胸肉 $210、雞蛋 $195、鮮奶油 $300 標示「最近更新」 | 價格確實寫入了 |
+| 沒有任何輸入框，只有「貼上新報價」按鈕 | 價格只能經過「貼上 → 逐筆確認」更新，每次都會重算毛利並留下紀錄（為什麼不做編輯，見 PROPOSAL Q3 與「五、新增一家店」） |
+
+按左上角「← 回到毛利總覽」返回。
+
+![我的食材](docs/screenshots/desktop-5-ingredients.png)
+
 ### 步驟 6：手機尺寸
 
 1. 在 Chrome 或 Edge 按 `F12` 打開開發者工具，再按 `Ctrl + Shift + M`（Mac：`Cmd + Shift + M`）切換成手機模式，選 iPhone 12 Pro（390 × 844）。
@@ -181,9 +196,9 @@ npm run dev
 | 表格變成一張張卡片，不需要左右捲動 | 老闆常在手機上看 LINE，順手就在手機上處理 |
 | 確認明細的「確認並更新價格」固定在畫面底部 | 滑到哪一筆都按得到 |
 
-| 總覽 | 確認明細 | 結果 |
-|---|---|---|
-| ![](docs/screenshots/mobile-2-overview.png) | ![](docs/screenshots/mobile-3-confirm-error.png) | ![](docs/screenshots/mobile-4-result.png) |
+| 總覽 | 確認明細 | 結果 | 我的食材 |
+|---|---|---|---|
+| ![](docs/screenshots/mobile-2-overview.png) | ![](docs/screenshots/mobile-3-confirm-error.png) | ![](docs/screenshots/mobile-4-result.png) | ![](docs/screenshots/mobile-5-ingredients.png) |
 
 ### 步驟 7（選做）：解析不出來或可疑的報價
 
@@ -228,8 +243,8 @@ npm run dev
 
 | 指令 | 內容 | 預期結果 |
 |---|---|---|
-| `cd backend && ./mvnw test` | 計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（正常＋越權、重複套用、欄位驗證、偽造 token）、同時送出、SQL Injection、錯誤回應、日誌、API 文件 | `Tests run: 33, Failures: 0` |
-| `cd frontend && npm test` | 表單驗證、站內導向、XSS、確認流程的狀態（含刪除後復原） | `Tests 12 passed` |
+| `cd backend && ./mvnw test` | 計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（正常＋越權、重複套用、欄位驗證、偽造 token）、同時送出、SQL Injection、錯誤回應、日誌、API 文件、修正筆數紀錄、代客建檔 | `Tests run: 38, Failures: 0` |
+| `cd frontend && npm test` | 表單驗證、站內導向、XSS、確認流程的狀態（含刪除後復原）、我的食材（唯讀） | `Tests 13 passed` |
 | `node scripts/security-check.mjs` | 需先 `docker compose up`，經過 BFF 像瀏覽器一樣檢查 14 項（cookie 屬性、CSRF、路徑穿越、重複套用等） | 14 行 `PASS` |
 | `node scripts/secret-scan.mjs` | 用 `.env` 的真實值掃描整個 git 歷史，確認秘密沒有被提交 | 11 行 `PASS` |
 
@@ -271,6 +286,76 @@ npm run dev
 - [ ] 確認明細：原文對照、刪除 → 復原、清空價格 → 欄位錯誤並跳到該欄 → 修正後送出
 - [ ] 結果：3 道菜低於目標、套用前 → 套用後、建議售價 $135／$200／$110
 - [ ] 回到總覽：低於目標 3 道（資料已寫入）
+- [ ] 我的食材：3 項標示「最近更新」、沒有輸入框；「回到毛利總覽」可返回
 - [ ] 手機尺寸：卡片版面、底部固定的確認按鈕
 - [ ] （技術）Swagger：重複套用 409、負數價格 400、別家店 404、登出後 401
-- [ ] （技術）`./mvnw test` 33 個、`npm test` 12 個、`security-check` 14 項全部通過
+- [ ] （技術）`./mvnw test` 38 個、`npm test` 13 個、`security-check` 14 項全部通過
+- [ ] （選做）代客建檔：用範本匯入一家店並登入；`trial-metrics.sql` 看得到修正筆數
+
+---
+
+## 五、新增一家店（代客建檔）
+
+MVP 刻意不做食材與配方的編輯畫面（理由見 PROPOSAL Q3），試用期間由我們幫店家建檔：店家把食材、菜色、配方用 LINE 或紙本給我們，我們整理成 4 個 CSV，用一行指令匯入。店家拿到帳號密碼後，就能登入、在「我的食材」核對資料，然後開始貼報價。
+
+### 5-1 準備 CSV
+
+把範本資料夾 [docs/onboarding-template](docs/onboarding-template) 複製到 `onboarding/<店家代碼>/`，再改成這家店的資料。**`onboarding/` 已列入 `.gitignore`**：真實店家的資料不會被提交到 git（簡報第 7 頁：不得提交未授權的資料）。
+
+| 檔案 | 欄位 | 說明 |
+|---|---|---|
+| `store.csv` | `code,name,target_margin_pct,username,display_name` | 只能有一列。`code` 是店家代碼（小寫英數與 `-`），`target_margin_pct` 是目標毛利（例如 65），`username` 是登入帳號 |
+| `ingredients.csv` | `name,unit,purchase_qty,purchase_price` | `unit` 只能是 `G`（公克）、`ML`（毫升）、`PCS`（個）；「雞蛋一箱 30 顆 195 元」寫成 `雞蛋,PCS,30,195` |
+| `dishes.csv` | `name,price` | 菜名與售價 |
+| `recipes.csv` | `dish,ingredient,quantity` | 每道菜用了哪些食材、各用多少（單位與食材相同）；每道菜至少要有一列 |
+
+以 `#` 開頭的行是註解，會被略過；欄位內不能有逗號。
+
+### 5-2 匯入
+
+先用 `docker compose up -d` 啟動，再執行（店家代碼與密碼換成實際的值）：
+
+```powershell
+# PowerShell
+docker compose run --rm -v "${PWD}/onboarding/noodle:/onboarding:ro" -e APP_ONBOARD_DIR=/onboarding -e ONBOARD_PASSWORD=<給店家的初始密碼> backend
+```
+
+```bash
+# macOS / Linux（Windows 的 Git Bash 要在前面加 MSYS_NO_PATHCONV=1，並把 $PWD 換成 $(pwd -W)）
+docker compose run --rm -v "$PWD/onboarding/noodle:/onboarding:ro" -e APP_ONBOARD_DIR=/onboarding -e ONBOARD_PASSWORD=<給店家的初始密碼> backend
+```
+
+| 結果 | 你會看到 |
+|---|---|
+| 成功 | `建檔完成：範例麵店（虛構）（帳號 noodle），食材 4 項、菜色 2 道、配方 5 列`，程式自己結束 |
+| 資料有錯 | `建檔失敗，沒有寫入任何資料：recipes.csv 第 4 行：ingredients.csv 沒有食材「麵」`，修正那一行後重跑即可 |
+| 重複匯入同一家店 | `store.csv 第 2 行：店家代碼 noodle-demo 已經存在` |
+
+設計重點：
+
+- **先檢查完全部資料，才寫入**，而且全部寫在同一個交易裡。任何一行有錯，資料庫都不會留下一半的店家。
+- 密碼只從環境變數讀取（至少 8 個字），用 BCrypt 存，**不會出現在日誌裡**；不要寫進 CSV。
+- 毛利仍然由程式計算，CSV 只放原始資料。匯入後用新帳號登入，總覽就會算出每道菜的成本率。
+
+以範本為例：招牌湯麵的成本是 麵條 200 g（12）＋ 高湯 400 ml（20）＋ 雞蛋 1 個（6.5）＋ 青菜 50 g（4）＝ 42.5，成本率 42.5 ÷ 120 = 35.4%，會被標成「低於目標」並建議售價 $125。
+
+> 這個工具只在設定了 `APP_ONBOARD_DIR` 時才會啟動；平常的 `docker compose up` 不受影響。本機開發模式用的是記憶體資料庫，關掉就消失，所以請在 Docker 上建檔。
+
+## 六、試用指標（PROPOSAL Q5）
+
+每次套用報價，系統都會記下這張報價**解析出幾筆、最後套用幾筆、其中幾筆被使用者修正或刪除**（判斷方式：和解析時的建議逐筆比較食材、數量、價格）。用下面的指令即可看每家店的數字：
+
+```bash
+docker compose cp scripts/trial-metrics.sql db:/tmp/trial-metrics.sql
+docker compose exec db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 -t menumargin < /tmp/trial-metrics.sql'
+```
+
+| 欄位 | 對應 Q5 |
+|---|---|
+| 貼上次數、已套用、未套用、第一次／最近一次使用 | 店家是否真的在收到調價時貼上來（關鍵假設） |
+| 平均確認秒數 | 從貼上到確認花了多久 |
+| 解析筆數、套用筆數、修正筆數、不需修正比例 | 解析是否可信：不需修正比例 =（套用 − 修正）÷ 解析 |
+
+例：上面的麵店貼了「雞蛋 240、青菜 95」，老闆把青菜改成 90 才確認 → 解析 2 筆、套用 2 筆、修正 1 筆、不需修正比例 50%。
+
+建檔花了多久不在系統裡，由我們代為建檔時自己計時，和上面的數字分開看。

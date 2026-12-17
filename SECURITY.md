@@ -66,12 +66,14 @@
 | 登入暴力破解 | 沒有限制嘗試次數 | 以帳號加 IP 做速率限制，連續失敗後暫時鎖定 |
 | 傳輸加密 | 本機示範使用 HTTP | 部署時放在 HTTPS 反向代理之後（cookie 會自動加上 `Secure`） |
 | 示範帳號 | 預設密碼 `demo1234`，種子帳號預設會建立 | 正式環境設定 `APP_SEED=false`，不建立示範帳號 |
+| 代客建檔的初始密碼 | 由我們用 `ONBOARD_PASSWORD` 設定後交給店家；店家目前不能自己改密碼 | 首次登入強制改密碼 |
 | 第三方字型請求 | 瀏覽器向 Google Fonts 下載字型，Google 會看到使用者的 IP；不會送出任何店家資料或 token | 正式上線時把字型檔放在自己的伺服器 |
-| 真實 AI 呼叫的實際表現 | 已用真實模型（`qwen/qwen4-35b-a3b`）實測 3 段文字，包括 prompt injection（見第 2 列）；樣本少，無法代表所有寫法 | 試用期間記錄每次解析被使用者修正的筆數（Q5 的指標） |
+| 真實 AI 呼叫的實際表現 | 已用真實模型（`qwen/qwen4-35b-a3b`）實測 3 段文字，包括 prompt injection（見第 2 列）；樣本少，無法代表所有寫法 | 每次套用都會記錄解析、套用與被修正的筆數，用 `scripts/trial-metrics.sql` 看每家店的不需修正比例（Q5 的指標） |
 
 ## 共同底線的檢查
 
 - 沒有提交真實個資、密碼或金鑰：`.env` 已列入 `.gitignore`，示範資料都是虛構的店家與價格。`scripts/secret-scan.mjs` 以本機 `.env` 的真實值掃描整個 git 歷史，結果 11/11 PASS（[docs/secret-scan-result.txt](docs/secret-scan-result.txt)）。公開的 `demo1234` 是刻意公開的示範密碼，只存 BCrypt 雜湊，正式環境用 `APP_SEED=false` 關閉。
+- 代客建檔的真實店家資料只放在 `onboarding/`，已列入 `.gitignore`；儲存庫內只有虛構的範本（`docs/onboarding-template`）。初始密碼只從環境變數 `ONBOARD_PASSWORD` 讀取（至少 8 個字），不寫進 CSV，存成 BCrypt 雜湊；實際在 Docker 匯入一次，日誌中搜尋該密碼的結果為 0 筆。建檔工具先檢查全部資料，再在單一交易內寫入，錯誤資料不會留下半個店家（`StoreOnboardingTest`）。
 - 秘密不寫進程式碼與提示詞：JWT 密鑰沒設定時，啟動時會隨機產生；AI 金鑰只從環境變數讀取，沒設定卻開啟 AI 模式時，後端會拒絕啟動。金鑰只放在 HTTP 的 Authorization 標頭，`apiKeyIsNeverPartOfThePrompt` 與 `OpenAiCompatibleHttpTest` 確認提示詞中沒有金鑰。
 - 至少實際驗證一項並留下結果：上表 12 項都有自動化測試；實際環境的結果存在 `docs/security-check-result.txt`（14/14）、`docs/secret-scan-result.txt`（11/11）與 `docs/ai-live-check-result.txt`。
 - 只測試自己的系統：所有測試都在本機或 Docker 內對自己的服務執行。
