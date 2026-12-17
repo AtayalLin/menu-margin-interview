@@ -20,3 +20,6 @@ backend/HELP.md
 .vscode/
 *.log
 .DS_Store
+
+# 代客建檔用的真實店家資料（CSV），不提交
+/onboarding/

@@ -1,0 +1,6 @@
+name,unit,purchase_qty,purchase_price
+# unit：G 公克／ML 毫升／PCS 個；purchase_qty 是一次進貨的量，purchase_price 是那一次進貨的價格
+麵條,G,1000,60
+豬骨高湯,ML,1000,50
+雞蛋,PCS,30,195
+青菜,G,1000,80

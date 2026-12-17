@@ -35,6 +35,9 @@ app:
   seed:
     enabled: ${APP_SEED:true}       # 建立示範帳號；正式環境應關閉
   demo-password: ${DEMO_PASSWORD:demo1234}
+  # 代客建檔（DEMO_GUIDE.md「新增一家店」）：設定環境變數 APP_ONBOARD_DIR 才會啟用，這裡刻意不寫 dir 的預設值
+  onboard:
+    password: ${ONBOARD_PASSWORD:}
   ai:
     # mock：不呼叫外部 AI，用規則解析，審閱者不需要金鑰也能跑完整流程
     # openai-compatible：呼叫 OpenAI 相容 API（預設 NVIDIA NIM 免費額度）
