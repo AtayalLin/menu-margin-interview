@@ -33,9 +33,12 @@ const belowCount = computed(() => report.value?.dishes.filter(d => d.belowTarget
           <span class="mm-num">{{ pct(report.maxCostRatioPct) }}</span>
         </p>
       </div>
-      <v-btn color="error" size="large" prepend-icon="mdi-clipboard-text-outline" to="/quotes/new" class="hero__cta">
-        貼上新報價
-      </v-btn>
+      <div class="hero__actions">
+        <v-btn variant="outlined" size="large" prepend-icon="mdi-basket-outline" to="/ingredients">我的食材</v-btn>
+        <v-btn color="error" size="large" prepend-icon="mdi-clipboard-text-outline" to="/quotes/new" class="hero__cta">
+          貼上新報價
+        </v-btn>
+      </div>
     </header>
 
     <div v-if="loading" aria-live="polite">
@@ -100,6 +103,11 @@ const belowCount = computed(() => report.value?.dishes.filter(d => d.belowTarget
 .min-w-0 {
   min-width: 0;
 }
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .stubs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -135,8 +143,11 @@ const belowCount = computed(() => report.value?.dishes.filter(d => d.belowTarget
   font-size: 0.85rem;
 }
 @media (max-width: 599px) {
-  .hero__cta {
+  .hero__actions {
     width: 100%;
+  }
+  .hero__actions .v-btn {
+    flex: 1 1 0;
   }
   .stub {
     padding: 10px 12px;

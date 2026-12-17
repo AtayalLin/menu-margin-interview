@@ -11,4 +11,11 @@ export const money = (n: number | null | undefined, fractionDigits?: number) =>
       ? { maximumFractionDigits: 2 }
       : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits })}`
 
+/** 進貨規格，例：1,000 g、30 個 */
+export const packSize = (qty: number, unit: BaseUnit) => `${Number(qty).toLocaleString('zh-TW', { maximumFractionDigits: 3 })} ${unitLabel(unit)}`
+
+/** 日期時間，依使用者的時區顯示，例：2026/12/17 上午10:30 */
+const dateTimeFormat = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' })
+export const dateTime = (iso: string | null | undefined) => (iso ? dateTimeFormat.format(new Date(iso)) : '—')
+
 export const pct = (n: number | null | undefined) => (n == null ? '—' : `${Number(n).toFixed(1)}%`)

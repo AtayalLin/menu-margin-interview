@@ -52,6 +52,7 @@ function newQuote() {
 
 <template>
   <div>
+    <BackLink />
     <p class="mm-eyebrow mb-1 mm-rise">調價檢查</p>
     <h1 class="mm-display page-title mm-rise">貼上新報價</h1>
 
