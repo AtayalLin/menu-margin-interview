@@ -21,11 +21,13 @@ async function logout() {
       </NuxtLink>
       <v-spacer />
       <template v-if="auth.user">
-        <span class="mm-store d-none d-sm-inline-flex">
+        <span class="mm-store" :title="auth.user.storeName">
           <v-icon icon="mdi-storefront-outline" size="18" aria-hidden="true" />
-          {{ auth.user.storeName }}
+          <span class="mm-store__name">{{ auth.user.storeName }}</span>
         </span>
-        <v-btn variant="text" prepend-icon="mdi-logout" @click="logout">登出</v-btn>
+        <!-- 手機只顯示圖示，讓出空間給店名 -->
+        <v-btn class="d-none d-sm-flex" variant="text" prepend-icon="mdi-logout" @click="logout">登出</v-btn>
+        <v-btn class="d-sm-none" variant="text" icon="mdi-logout" aria-label="登出" @click="logout" />
       </template>
     </v-container>
   </v-app-bar>
@@ -67,8 +69,14 @@ async function logout() {
 .mm-brand__name {
   font-size: 1.25rem;
   line-height: 1.1;
+  white-space: nowrap;
+}
+.mm-brand {
+  flex: none;
 }
 .mm-store {
+  display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
@@ -78,9 +86,38 @@ async function logout() {
   font-size: 0.875rem;
   color: var(--mm-ink-soft);
   max-width: 240px;
+}
+.mm-store__name {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+@media (max-width: 599px) {
+  .mm-store {
+    max-width: 132px;
+    margin-right: 0;
+    padding: 3px 8px;
+    font-size: 0.78rem;
+  }
+  .mm-brand .mm-eyebrow {
+    display: none;
+  }
+  .mm-brand {
+    gap: 8px;
+  }
+  .mm-brand__mark {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+  .mm-brand__name {
+    font-size: 1.05rem;
+  }
+  .mm-store {
+    flex: 0 1 auto;
+    margin-left: 8px;
+  }
 }
 #main:focus {
   outline: none;
