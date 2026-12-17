@@ -82,6 +82,7 @@ export const useQuoteStore = defineStore('quote', {
           ingredientId: l.ingredientId!,
           purchaseQty: Number(l.purchaseQty),
           purchasePrice: Number(l.purchasePrice),
+          lineNo: l.key, // key 就是解析建議的序號
         })),
       }
       await this.run(async () => {

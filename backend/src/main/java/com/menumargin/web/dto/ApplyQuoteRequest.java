@@ -26,6 +26,9 @@ public record ApplyQuoteRequest(
         @Positive(message = "價格必須大於 0")
         @DecimalMax(value = "1000000", message = "價格不合理")
         @Digits(integer = 7, fraction = 2, message = "價格最多小數 2 位")
-        BigDecimal purchasePrice) {
+        BigDecimal purchasePrice,
+
+        /** 對應解析建議的第幾筆（只用來統計被修正的筆數，可省略） */
+        Integer lineNo) {
     }
 }

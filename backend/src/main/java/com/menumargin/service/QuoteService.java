@@ -63,6 +63,7 @@ public class QuoteService {
         for (ParsedLine p : parsed.subList(0, Math.min(parsed.size(), MAX_LINES))) {
             lines.add(suggest(lines.size() + 1, p, storeIngredients, seen));
         }
+        QuoteMetrics.recordSuggestions(quote, lines); // Q5 指標：記下建議，套用時比對被改了幾筆
         return new QuoteSuggestion(quote.getId(), parser.name(), lines);
     }
 
@@ -92,6 +93,7 @@ public class QuoteService {
 
         quote.setStatus(Quote.Status.APPLIED);
         quote.setAppliedAt(Instant.now());
+        QuoteMetrics.recordApplied(quote, request.lines());
         quotes.saveAndFlush(quote); // 立即寫入，讓同時送出的第二個請求在版本檢查時失敗
         log.info("報價 {} 已套用：更新 {} 項食材", quote.getId(), request.lines().size());
 

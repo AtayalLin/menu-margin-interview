@@ -18,9 +18,12 @@ const ingredients: Ingredient[] = [{ id: 1, name: '雞胸肉', baseUnit: 'G', pu
 
 registerEndpoint('/api/quotes/parse', { method: 'POST', handler: () => suggestion })
 registerEndpoint('/api/ingredients', () => ingredients)
+let lastApplyBody: { lines: { lineNo?: number }[] } | null = null
 registerEndpoint('/api/quotes/7/apply', {
   method: 'POST',
-  handler: (event) => {
+  handler: async (event) => {
+    const { readBody } = await import('h3') // 頂層 import 會早於 Nuxt 測試環境載入
+    lastApplyBody = await readBody(event)
     event.node.res.statusCode = 409
     return { status: 409, title: 'QUOTE_ALREADY_APPLIED', detail: '這張報價已經套用過了，不能重複套用' }
   },
@@ -67,6 +70,8 @@ describe('quote store', () => {
     expect(quote.step).toBe('confirm')
     expect(quote.error?.code).toBe('QUOTE_ALREADY_APPLIED')
     expect(quote.loading).toBe(false)
+    // 每筆都帶上對應的解析序號，後端才能統計「被修正的筆數」（Q5 指標）
+    expect(lastApplyBody?.lines[0]?.lineNo).toBe(1)
   })
 })
 

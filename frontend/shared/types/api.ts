@@ -31,6 +31,7 @@ export interface Ingredient {
   baseUnit: BaseUnit
   purchaseQty: number
   purchasePrice: number
+  updatedAt: string // 價格最後更新時間（ISO 8601）
 }
 
 export interface SuggestedLine {
@@ -58,6 +59,7 @@ export interface ConfirmedLine {
   ingredientId: number
   purchaseQty: number
   purchasePrice: number
+  lineNo?: number // 對應解析建議的第幾筆，後端用來統計被修正的筆數
 }
 
 /** 後端與 BFF 統一的錯誤格式（RFC 9457 Problem Details） */

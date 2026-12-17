@@ -34,6 +34,7 @@ class QuoteFlowApiTest {
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired com.menumargin.repository.QuoteRepository quotes;
 
     // ── 正常情境 ──
 
@@ -86,6 +87,52 @@ class QuoteFlowApiTest {
         assertThat(line.path("ingredientName").asText()).isEqualTo("雞胸肉");
         assertThat(line.path("newPrice").isNull()).isTrue();
         assertThat(line.path("warnings").toString()).contains("解析不出價格");
+    }
+
+    /** Q5 的驗證指標：解析了幾筆、最後套用幾筆、其中幾筆被使用者改過（刪除的筆數 = 解析 − 套用） */
+    @Test
+    void applyRecordsHowManySuggestedLinesWereCorrected() throws Exception {
+        String token = login("demo");
+        JsonNode suggestion = parse(token, DEMO_QUOTE).andExpect(status().isOk()).andReturnJson();
+        JsonNode first = suggestion.path("lines").get(0);
+        JsonNode second = suggestion.path("lines").get(1);
+
+        // 第 1 筆照建議送出、第 2 筆把價格改掉、第 3 筆刪除
+        String body = json.writeValueAsString(Map.of("lines", java.util.List.of(
+            Map.of("lineNo", 1, "ingredientId", first.path("ingredientId").asLong(),
+                "purchaseQty", first.path("newQty").decimalValue(), "purchasePrice", first.path("newPrice").decimalValue()),
+            Map.of("lineNo", 2, "ingredientId", second.path("ingredientId").asLong(),
+                "purchaseQty", second.path("newQty").decimalValue(), "purchasePrice", 199))));
+        apply(token, suggestion.path("quoteId").asLong(), body).andExpect(status().isOk());
+
+        var quote = quotes.findById(suggestion.path("quoteId").asLong()).orElseThrow();
+        assertThat(quote.getParsedCount()).isEqualTo(3);
+        assertThat(quote.getAppliedCount()).isEqualTo(2);
+        assertThat(quote.getCorrectedCount()).isEqualTo(1);
+    }
+
+    /** 「我的食材」頁：列出目前價格與最後更新時間，套用報價後看得出哪幾項被更新 */
+    @Test
+    void ingredientListShowsWhenEachPriceWasLastUpdated() throws Exception {
+        String token = login("demo");
+        JsonNode before = new Result(mvc.perform(get("/api/ingredients").header("Authorization", "Bearer " + token)))
+            .andExpect(status().isOk()).andReturnJson();
+        assertThat(before).hasSize(8);
+        assertThat(before.get(0).path("updatedAt").asText()).isNotBlank();
+
+        JsonNode suggestion = parse(token, "雞胸肉 1公斤 210").andReturnJson();
+        apply(token, suggestion.path("quoteId").asLong(), confirmedFrom(suggestion)).andExpect(status().isOk());
+
+        JsonNode after = new Result(mvc.perform(get("/api/ingredients").header("Authorization", "Bearer " + token)))
+            .andReturnJson();
+        for (int i = 0; i < after.size(); i++) {
+            JsonNode a = after.get(i);
+            if (a.path("name").asText().equals("雞胸肉")) {
+                assertThat(a.path("purchasePrice").decimalValue()).isEqualByComparingTo("210");
+                assertThat(java.time.Instant.parse(a.path("updatedAt").asText()))
+                    .isAfter(java.time.Instant.parse(before.get(i).path("updatedAt").asText()));
+            }
+        }
     }
 
     // ── 失敗情境 ──

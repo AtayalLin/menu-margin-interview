@@ -33,11 +33,11 @@ class MenuController {
         return marginService.report(CurrentStore.of(jwt));
     }
 
-    /** 店內食材清單：確認報價時，解析錯的食材可以從這裡改選 */
+    /** 店內食材清單：「我的食材」頁（唯讀），以及確認報價時改選食材用 */
     @GetMapping("/ingredients")
     List<IngredientView> ingredients(@AuthenticationPrincipal Jwt jwt) {
         return ingredients.findByStoreIdOrderByName(CurrentStore.of(jwt)).stream()
-            .map(i -> new IngredientView(i.getId(), i.getName(), i.getBaseUnit(), i.getPurchaseQty(), i.getPurchasePrice()))
+            .map(i -> new IngredientView(i.getId(), i.getName(), i.getBaseUnit(), i.getPurchaseQty(), i.getPurchasePrice(), i.getUpdatedAt()))
             .toList();
     }
 

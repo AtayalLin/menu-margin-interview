@@ -33,6 +33,14 @@ public class Quote extends BaseEntity {
     private Instant createdAt;
     private Instant appliedAt;
 
+    // ── Q5 驗證指標（見 V3__quote_metrics.sql）──
+    /** 解析當下的建議（JSON），套用時用來判斷使用者改了哪幾筆 */
+    @Column(length = 8000)
+    private String suggestedLines;
+    private Integer parsedCount;
+    private Integer appliedCount;
+    private Integer correctedCount;
+
     @PrePersist
     void onCreate() {
         if (createdAt == null) createdAt = Instant.now();
