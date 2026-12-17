@@ -19,7 +19,7 @@ export default defineNuxtConfig({
   ],
 
   build: { transpile: ['vuetify'] },
-  css: ['vuetify/styles', '@mdi/font/css/materialdesignicons.css'],
+  css: ['vuetify/styles', '@mdi/font/css/materialdesignicons.css', '~/assets/css/main.css'],
 
   vite: {
     vue: { template: { transformAssetUrls } },
@@ -36,7 +36,20 @@ export default defineNuxtConfig({
     head: {
       title: 'MenuMargin 菜單毛利守門員',
       htmlAttrs: { lang: 'zh-Hant' },
-      meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#f6f0e4' },
+      ],
+      // 字型：標題用霞鶩文楷（像手寫菜單板），內文 Noto Sans TC，數字用 IBM Plex Mono。
+      // 只是外觀；連不到 Google Fonts 時會退回系統字型，功能不受影響。
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap',
+        },
+      ],
     },
   },
 })

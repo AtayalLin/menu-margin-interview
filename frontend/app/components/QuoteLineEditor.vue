@@ -14,14 +14,16 @@ defineEmits<{ remove: [] }>()
 
 const selected = computed(() => props.ingredients.find(i => i.id === props.line.ingredientId))
 const err = (field: string) => props.errors[`lines[${props.index}].${field}`]
+const change = computed(() => props.line.source.unitCostChangePct)
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-4">
-    <div class="d-flex justify-space-between align-start mb-2">
-      <div class="text-body-2">
-        <span class="text-medium-emphasis">原文：</span>{{ line.source.sourceText }}
-      </div>
+  <article class="mm-ticket mm-ticket--torn line" :aria-label="`第 ${index + 1} 筆報價`">
+    <header class="line__head">
+      <span class="line__no mm-num" aria-hidden="true">#{{ String(index + 1).padStart(2, '0') }}</span>
+      <blockquote class="line__source">
+        <span class="sr-only">原文：</span>{{ line.source.sourceText }}
+      </blockquote>
       <v-btn
         icon="mdi-close"
         size="small"
@@ -29,6 +31,10 @@ const err = (field: string) => props.errors[`lines[${props.index}].${field}`]
         :aria-label="`刪除第 ${index + 1} 筆`"
         @click="$emit('remove')"
       />
+    </header>
+
+    <div v-if="change != null && !line.source.warnings.length" class="line__change mm-num">
+      單位成本 {{ change > 0 ? '+' : '' }}{{ change }}%
     </div>
 
     <v-alert
@@ -37,12 +43,12 @@ const err = (field: string) => props.errors[`lines[${props.index}].${field}`]
       type="warning"
       variant="tonal"
       density="compact"
-      class="mb-2"
+      class="mb-3"
       :text="w"
     />
 
     <v-row dense>
-      <v-col cols="12" md="5">
+      <v-col cols="12" md="5" class="mb-2 mb-md-0">
         <v-select
           v-model="line.ingredientId"
           :items="ingredients"
@@ -58,20 +64,63 @@ const err = (field: string) => props.errors[`lines[${props.index}].${field}`]
         <v-text-field
           v-model.number="line.purchaseQty"
           type="number"
+          inputmode="decimal"
           label="進貨數量"
+          autocomplete="off"
           :suffix="unitLabel(selected?.baseUnit)"
           :error-messages="err('purchaseQty')"
+          class="mm-num"
         />
       </v-col>
       <v-col cols="6" md="4">
         <v-text-field
           v-model.number="line.purchasePrice"
           type="number"
+          inputmode="decimal"
           label="新價格"
+          autocomplete="off"
           prefix="$"
           :error-messages="err('purchasePrice')"
+          class="mm-num"
         />
       </v-col>
     </v-row>
-  </v-card>
+  </article>
 </template>
+
+<style scoped>
+.line {
+  padding: 16px 16px 6px;
+  margin-top: 8px;
+}
+.line__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.line__no {
+  padding-top: 4px;
+  font-size: 0.8rem;
+  color: var(--mm-ink-soft);
+}
+.line__source {
+  margin: 0;
+  padding: 4px 0 4px 12px;
+  border-left: 3px solid var(--mm-rule);
+  font-family: var(--mm-font-display);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.line__change {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--mm-paper);
+  font-size: 0.8rem;
+  color: var(--mm-ink-soft);
+}
+</style>

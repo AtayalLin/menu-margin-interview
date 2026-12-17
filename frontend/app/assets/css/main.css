@@ -1,0 +1,157 @@
+/*
+ * 視覺方向：「供應商進貨單 × 廚房出單」
+ * 暖白紙張、墨色文字；虧損用番茄紅、正常用香草綠；價格與百分比用等寬數字，像收據一樣好對齊。
+ */
+:root {
+  --mm-paper: #f6f0e4;
+  --mm-paper-deep: #ece3d1;
+  --mm-card: #fffdf8;
+  --mm-ink: #1d2320;
+  --mm-ink-soft: #5b625d;
+  --mm-rule: #d9cdb6;
+  --mm-tomato: #b9381f;
+  --mm-tomato-wash: #fbe9e3;
+  --mm-herb: #2f6b45;
+  --mm-herb-wash: #e6f0e6;
+  --mm-mustard: #a86a00;
+  --mm-font-display: 'LXGW WenKai TC', 'Noto Serif TC', serif;
+  --mm-font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --mm-font-num: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+}
+
+html {
+  color-scheme: light;
+  -webkit-tap-highlight-color: rgba(185, 56, 31, 0.12);
+}
+
+body,
+.v-application {
+  font-family: var(--mm-font-body);
+  color: var(--mm-ink);
+}
+
+/* 紙張質感：淡淡的纖維雜訊 + 角落的暖色光，取代純色背景 */
+.v-application {
+  background-color: var(--mm-paper) !important;
+  background-image:
+    radial-gradient(1200px 600px at 100% -10%, rgba(185, 56, 31, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(47, 107, 69, 0.07), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.18 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.mm-display {
+  font-family: var(--mm-font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+/* 金額、百分比：等寬數字，同一欄上下對齊 */
+.mm-num {
+  font-family: var(--mm-font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.mm-eyebrow {
+  font-family: var(--mm-font-num);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mm-ink-soft);
+}
+
+/* 收據卡：上緣鋸齒，像從出單機撕下來的單子 */
+.mm-ticket {
+  position: relative;
+  background: var(--mm-card);
+  border: 1px solid var(--mm-rule);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgba(29, 35, 32, 0.04), 0 10px 24px -18px rgba(29, 35, 32, 0.35);
+}
+.mm-ticket--torn {
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+}
+.mm-ticket--torn::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -8px;
+  height: 8px;
+  background:
+    linear-gradient(-45deg, var(--mm-card) 4px, transparent 0) 0 0 / 12px 8px repeat-x,
+    linear-gradient(45deg, var(--mm-card) 4px, transparent 0) 0 0 / 12px 8px repeat-x;
+  filter: drop-shadow(0 -1px 0 var(--mm-rule));
+}
+
+/* 雙線分隔，像帳本的結算線 */
+.mm-double-rule {
+  border: 0;
+  border-top: 3px double var(--mm-rule);
+  margin: 0;
+}
+
+/* 鍵盤操作時一定看得到焦點（輸入框由 Vuetify 的外框表示焦點，不重複加） */
+:focus-visible:not(input, textarea, select) {
+  outline: 2px solid var(--mm-tomato) !important;
+  outline-offset: 2px;
+}
+
+.mm-skip {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 3000;
+  padding: 8px 14px;
+  background: var(--mm-ink);
+  color: #fff;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+.mm-skip:focus-visible {
+  transform: translateY(60px);
+}
+
+/* 進場：同一頁的區塊依序浮現（只動 opacity 與 transform） */
+@keyframes mm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mm-rise {
+  animation: mm-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-rise {
+    animation: none;
+  }
+  .mm-skip {
+    transition: none;
+  }
+}
+
+button,
+a,
+.v-btn {
+  touch-action: manipulation;
+}
+
+/* 只給螢幕閱讀器讀的文字 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

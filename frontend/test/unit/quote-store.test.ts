@@ -69,3 +69,24 @@ describe('quote store', () => {
     expect(quote.loading).toBe(false)
   })
 })
+
+describe('quote store – undo remove', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('restores a removed line at its original position (with any edits kept)', async () => {
+    const quote = useQuoteStore()
+    quote.text = '雞胸肉 1公斤 210'
+    await quote.parse()
+    quote.lines.push({ ...quote.lines[0]!, key: 2 })
+    quote.lines[0]!.purchasePrice = 205
+
+    quote.removeLine(1)
+    expect(quote.lines.map(l => l.key)).toEqual([2])
+    expect(quote.lastRemoved?.line.key).toBe(1)
+
+    quote.undoRemove()
+    expect(quote.lines.map(l => l.key)).toEqual([1, 2])
+    expect(quote.lines[0]!.purchasePrice).toBe(205)
+    expect(quote.lastRemoved).toBeNull()
+  })
+})

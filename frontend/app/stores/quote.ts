@@ -19,6 +19,7 @@ export const useQuoteStore = defineStore('quote', {
     text: '',
     suggestion: null as QuoteSuggestion | null,
     lines: [] as ConfirmLine[],
+    lastRemoved: null as { line: ConfirmLine, index: number } | null, // 讓「刪除」可以復原
     ingredients: [] as Ingredient[],
     result: null as MarginReport | null,
     loading: false,
@@ -51,7 +52,19 @@ export const useQuoteStore = defineStore('quote', {
     },
 
     removeLine(key: number) {
+      const index = this.lines.findIndex(l => l.key === key)
+      if (index < 0) return
+      this.lastRemoved = { line: this.lines[index]!, index }
       this.lines = this.lines.filter(l => l.key !== key)
+      this.fieldErrors = {}
+    },
+
+    /** 復原最近一次刪除的那一筆，放回原本的位置（使用者改過的數字也保留） */
+    undoRemove() {
+      if (!this.lastRemoved) return
+      const { line, index } = this.lastRemoved
+      this.lines.splice(Math.min(index, this.lines.length), 0, line)
+      this.lastRemoved = null
       this.fieldErrors = {}
     },
 
