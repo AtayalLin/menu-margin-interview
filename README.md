@@ -194,16 +194,32 @@ store 1─* quote        貼上的報價；PENDING → APPLIED，已套用不能
 ## 測試
 
 ```bash
-cd backend && ./mvnw test          # 38 個：計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（含失敗情境與同時送出）、SQL Injection／錯誤回應／日誌、API 文件、修正筆數紀錄、代客建檔
+cd backend && ./mvnw test          # 39 個：計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（含失敗情境與同時送出）、SQL Injection／錯誤回應／日誌、API 文件、修正筆數紀錄、代客建檔
 cd frontend && npm test            # 13 個：表單驗證、導向安全、XSS、確認流程的狀態（含刪除後復原）、我的食材（唯讀）
 node scripts/security-check.mjs    # 14 項：經過 BFF 的實際環境檢查（需先 docker compose up）
 node scripts/secret-scan.mjs       # 11 項：.env 的秘密不在 git 歷史與追蹤檔中（只印出有／沒有）
 node scripts/ai-live-check.mjs     # AI 模式實測：解析 3 段文字並印出結果（需 AI_MODE=openai-compatible）
 ```
 
-2026-12-17 的結果：後端 38/38、前端 13/13、實際環境 14/14、秘密掃描 11/11 全部通過（輸出見 [docs/security-check-result.txt](docs/security-check-result.txt)、[docs/secret-scan-result.txt](docs/secret-scan-result.txt)）。
+2026-12-18 的結果：後端 39/39、前端 13/13、實際環境 14/14、秘密掃描 11/11 全部通過（輸出見 [docs/security-check-result.txt](docs/security-check-result.txt)、[docs/secret-scan-result.txt](docs/secret-scan-result.txt)）。
 
 ## 成果展示（截圖與操作步驟）
+
+**附標註的截圖**（藍色編號對應圖片下方的說明；標籤分成核心流程、異常處理、最有價值的設計、尚未解決，對應簡報第 9 頁 D 的要求）：
+
+| # | 畫面 | 看什麼 |
+|---|---|---|
+| 1 | [登入失敗與回復](docs/screenshots/annotated/01-login-error.png) | 異常處理：錯誤訊息不透露帳號是否存在、密碼欄清空 |
+| 2 | [毛利總覽](docs/screenshots/annotated/02-overview.png) | 店名、摘要、成本率量尺、我的食材、核心流程起點 |
+| 3 | [貼上報價](docs/screenshots/annotated/03-paste-validation.png) | 三個步驟；空白送出被表單驗證擋下 |
+| 4 | [誤刪可以復原](docs/screenshots/annotated/04-delete-undo.png) | 異常處理：刪除後 6 秒內復原 |
+| 5 | [確認明細](docs/screenshots/annotated/05-confirm-error.png) | 最有價值的設計：AI 只給建議、原文對照、逐筆確認才寫入；清空價格被擋下 |
+| 6 | [毛利結果](docs/screenshots/annotated/06-result.png) | 套用前 → 套用後、建議售價怎麼算 |
+| 7 | [我的食材](docs/screenshots/annotated/07-ingredients.png) | 唯讀；剛確認的價格標示「最近更新」 |
+| 8 | [可疑的報價](docs/screenshots/annotated/08-suspicious-quote.png) | 找不到食材、變動過大會提醒；尚未解決：規則解析只認常見寫法 |
+| 9 | [手機版](docs/screenshots/annotated/09-mobile-confirm.png) | 卡片版面、確認按鈕固定在底部 |
+
+原始截圖（未標註）：
 
 | 畫面 | 桌機 | 手機 |
 |---|---|---|

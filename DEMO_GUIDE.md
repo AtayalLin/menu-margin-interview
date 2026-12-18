@@ -243,7 +243,7 @@ npm run dev
 
 | 指令 | 內容 | 預期結果 |
 |---|---|---|
-| `cd backend && ./mvnw test` | 計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（正常＋越權、重複套用、欄位驗證、偽造 token）、同時送出、SQL Injection、錯誤回應、日誌、API 文件、修正筆數紀錄、代客建檔 | `Tests run: 38, Failures: 0` |
+| `cd backend && ./mvnw test` | 計算、規則解析、AI 串接與輸出驗證、資料模型、核心流程 API（正常＋越權、重複套用、欄位驗證、偽造 token）、同時送出、SQL Injection、錯誤回應、日誌、API 文件、修正筆數紀錄、代客建檔 | `Tests run: 39, Failures: 0` |
 | `cd frontend && npm test` | 表單驗證、站內導向、XSS、確認流程的狀態（含刪除後復原）、我的食材（唯讀） | `Tests 13 passed` |
 | `node scripts/security-check.mjs` | 需先 `docker compose up`，經過 BFF 像瀏覽器一樣檢查 14 項（cookie 屬性、CSRF、路徑穿越、重複套用等） | 14 行 `PASS` |
 | `node scripts/secret-scan.mjs` | 用 `.env` 的真實值掃描整個 git 歷史，確認秘密沒有被提交 | 11 行 `PASS` |
@@ -289,7 +289,7 @@ npm run dev
 - [ ] 我的食材：3 項標示「最近更新」、沒有輸入框；「回到毛利總覽」可返回
 - [ ] 手機尺寸：卡片版面、底部固定的確認按鈕
 - [ ] （技術）Swagger：重複套用 409、負數價格 400、別家店 404、登出後 401
-- [ ] （技術）`./mvnw test` 38 個、`npm test` 13 個、`security-check` 14 項全部通過
+- [ ] （技術）`./mvnw test` 39 個、`npm test` 13 個、`security-check` 14 項全部通過
 - [ ] （選做）代客建檔：用範本匯入一家店並登入；`trial-metrics.sql` 看得到修正筆數
 
 ---
