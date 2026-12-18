@@ -200,6 +200,22 @@ class QuoteFlowApiTest {
             .andReturnJson()).get("雞胸凱薩沙拉").path("costRatioPct").decimalValue()).isEqualByComparingTo("33.4");
     }
 
+    @Test
+    void ingredientListAndMarginsOnlyShowTheLoggedInStoresData() throws Exception {
+        String other = login("other");
+
+        // 「我的食材」與毛利總覽只回登入店家自己的資料，看不到 demo 店的雞胸肉與菜色
+        JsonNode ingredients = new Result(mvc.perform(get("/api/ingredients").header("Authorization", "Bearer " + other)))
+            .andExpect(status().isOk()).andReturnJson();
+        assertThat(ingredients.size()).isPositive();
+        ingredients.forEach(i -> assertThat(i.path("name").asText()).isNotEqualTo("雞胸肉"));
+
+        JsonNode margins = new Result(mvc.perform(get("/api/dishes/margins").header("Authorization", "Bearer " + other)))
+            .andExpect(status().isOk()).andReturnJson();
+        assertThat(margins.path("storeName").asText()).doesNotContain("晨光");
+        assertThat(byName(margins)).doesNotContainKey("雞胸凱薩沙拉");
+    }
+
     // ── 工具 ──
 
     private String login(String username) throws Exception {
